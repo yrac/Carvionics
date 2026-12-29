@@ -20,7 +20,7 @@ Read this document, repository instructions, README, issues #1 and #2, and curre
 | ECU interface | Full-size MAX3421E USB Host Shield 2.0 | Actual clone revision, onboard LLC, rails/jumpers, USB chipset driver |
 | Storage | microSD slot on TFT shield | CS, SPI pin routing, level translation, write latency |
 | RTC | DS3231 mandatory | I2C pins, pullups, battery circuit/oscillator-stop flag |
-| Supply | Independent regulated dashboard supply, shared ignition source possible | Protection, current budget, cranking/transients, ground/backfeed |
+| Supply | MINI560 PRO fixed 5 V, advertised 5 A, qty 1; owner-selected for bench prototype | Actual input range, continuous rating, thermal performance, protection and vehicle suitability pending |
 | Packaging | Host shield preferably beside Mega+TFT, not stacked | Physical dimensions, connectors, mounting/cable strain |
 | Wireless | Not selected | Only after phone-update feasibility; no extra purchase assumed |
 
@@ -29,6 +29,19 @@ Full-size selected over mini r1.1 (Circuits@Home, Oct 2010) to reduce external l
 Power: dashboard is USB host; ECU is USB device. MSDroid on Android via OTG already reads ECU; with ignition off, phone powers ECU Arduino via USB (not proof all ECU sensors/actuators powered). Dashboard cannot rely on ECU USB as power source. Use one protected regulated supply for dashboard loads; avoid relying on Mega onboard regulator for all loads. Verify both ECU and host VBUS/backfeed and shutdown behavior. Estimate currents only until measured; no final fuse/DC-DC selection. Design, bench validation and qualified vehicle integration required. No distracting in-motion interaction. Existing GA16DE supply history includes ignition corrosion and relay transient issues; dashboard failure must not compromise ECU power/operation.
 
 Reference vehicle: Nissan Sentra B13 GA16DE, Speeduino v0.4.3d THT project context, CKP 18-1 Hall / CMP one tooth, narrowband O2, intermittent sync loss during speed transition around 1800 RPM. Intended use is capture/review of event evidence, distinguish engine synchronization from USB loss or ECU/dashboard reset. Hardware/firmware version and actual current configuration must be verified rather than assumed.
+
+### Prototype BOM update — 2026-12-29
+| Item | Qty | Status |
+|---|---:|---|
+| Arduino Mega 2560 | 1 | Selected |
+| Existing Uno-format TFT shield | 1 | Selected |
+| MAX3421E full-size USB host shield | 1 | Selected |
+| microSD card | 1 | Selected |
+| DS3231 RTC | 1 | Selected |
+| MINI560 PRO fixed 5 V buck module | 1 | Selected for bench evaluation; observed listing Rp17,500 |
+| Supply protection components | TBD | Pending qualified design review |
+
+MINI560 PRO seller claims: 5 A maximum, synchronous rectification, 500 kHz, 33 x 18 mm, enable pin, non-isolated. Listing title says 7–20 V input while illustration says 7–32 V; actual rating and continuous output capability unverified. Estimated dashboard allocation 1.255 A including USB device budget, not measured. No vehicle installation approval or automotive transient qualification. Controlled shutdown via enable is exploratory, not a confirmed feature. M0-05 must record actual module identity, verified specifications and bench evaluation results before final BOM approval. Purchase/delivery status not verified.
 
 ## 3. Architecture and data contracts
 Platform/HAL -> transport -> ECU protocol adapter -> normalized data model -> application services/UI. Physical transport (MAX3421E USB today, UART/RS232 or CAN controller/transceiver later) is reusable; protocol interpreter is software, no mandatory processor per ECU. Managers: USB/transport, ECU protocol, display, storage, RTC/time, diagnostics, recovery. Bounded buffers, nonblocking cooperative scheduling, explicit peripheral/bus ownership and measured resource budgets on AVR; prefer static allocation and simple abstractions. Prefer compile-time adapters on Mega until runtime feasibility measured. ESP32-S3 only an exploratory later candidate (verify USB OTG, CAN/TWAI + transceiver, display, memory and update recovery); no committed migration.
